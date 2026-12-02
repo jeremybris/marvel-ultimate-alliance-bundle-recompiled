@@ -26,6 +26,7 @@ REXCVAR_DECLARE(bool, mua_show_fps);
 REXCVAR_DECLARE(bool, mua_show_render_resolution);
 REXCVAR_DECLARE(bool, mua_show_frame_counter);
 REXCVAR_DECLARE(bool, mua_msaa_compatibility);
+REXCVAR_DECLARE(std::string, mua_render_path);
 REXCVAR_DECLARE(std::string, mua_aspect_ratio);
 REXCVAR_DECLARE(std::string, mua_upscaler);
 REXCVAR_DECLARE(std::string, mua_upscale_quality);
@@ -68,6 +69,11 @@ void LoadPlayerSettings(const std::filesystem::path& path);
 // render targets; under ROV it leaves the cvar alone. Call once the GPU plugin has registered its cvars and
 // before emulation starts.
 void ApplyMultisampling();
+
+// Sets the backend's render_target_path_* from the Render path choice (mua_render_path) and the graphics card in
+// use. Call after ApplyGraphicsAdapter, once the GPU plugin has registered its cvars, and before ApplyMultisampling,
+// which reads the path.
+void ApplyRenderPath();
 
 // Sets async_shader_wait_ms for the Frame rate choice. Call with ApplyMultisampling.
 void ApplyShaderWait();

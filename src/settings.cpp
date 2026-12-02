@@ -37,6 +37,7 @@
 #include "path_utf8.h"
 #include "platform.h"
 #include "player_names.h"
+#include "render_path.h"
 #include "system_info.h"
 #include "upscaling.h"
 
@@ -61,6 +62,9 @@ REXCVAR_DEFINE_BOOL(mua_show_frame_counter, false, "Marvel Ultimate Alliance",
 REXCVAR_DEFINE_BOOL(mua_msaa_compatibility, false, "Marvel Ultimate Alliance",
                     "Draw the game's 2x MSAA render targets with 4x MSAA, for GPUs or drivers whose "
                     "native 2x MSAA misrenders (sets native_2x_msaa; unused with rasterizer-ordered views)");
+REXCVAR_DEFINE_STRING(mua_render_path, "auto", "Marvel Ultimate Alliance",
+                      "Render path: auto (fast on Intel graphics, else the configured path), accurate (render "
+                      "targets in pixel shaders) or fast (host render targets); applied at start");
 REXCVAR_DEFINE_BOOL(mua_hd_text, true, "Marvel Ultimate Alliance",
                     "Rebuild in-game text and controller icons at higher resolution (MUA1 and Gold Edition, "
                     "applied at start)");
@@ -130,6 +134,7 @@ std::vector<std::string> GameSettingKeys() {
       "mua_upscale_quality",
       "mua_fsr3_sharpness",
       "swap_post_effect",
+      kRenderPathKey,
       "mua_msaa_compatibility",
       "anisotropic_override",
       "mua_hd_text",
@@ -628,6 +633,22 @@ WindowSize TemporalOutputSize(const GameDefinition& game) {
 }
 
 }  // namespace
+
+void ApplyRenderPath() {
+  if (!rex::cvar::GetFlagInfo(kBackendSettings.render_target_path)) {
+    REXLOG_WARN("Render path: {} is not in this runtime", kBackendSettings.render_target_path);
+    return;
+  }
+  const RenderPath choice = ParseRenderPath(REXCVAR_GET(mua_render_path));
+  const GraphicsAdapterDetails adapter =
+      EffectiveGraphicsAdapter(std::atoi(CvarText(kBackendSettings.graphics_card, "-1").c_str()));
+  const std::string configured = rex::cvar::GetFlagByName(kBackendSettings.render_target_path);
+  const std::string path = RenderTargetPathFor(choice, kGraphicsBackend, adapter.vendor_id, configured);
+  if (path != configured) {
+    rex::cvar::SetFlagByName(kBackendSettings.render_target_path, path);
+  }
+  REXLOG_INFO("{}", RenderPathLogText(choice, kGraphicsBackend, adapter.vendor_id, path));
+}
 
 // Also replaces a native_2x_msaa = false written by launchers that labelled it Off.
 void ApplyMultisampling() {

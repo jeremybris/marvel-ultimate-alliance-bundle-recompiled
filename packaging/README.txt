@@ -86,7 +86,9 @@ Launcher options, per game:
   ratio (16:9, 16:10, 21:9, 32:9, 4:3, 5:4) and VSync.
 - Graphics: graphics card, render resolution (up to 4x), AMD FSR 1
   upscaling (and, in all three games, AMD FSR 3.1 on any graphics card and
-  NVIDIA DLSS on GeForce RTX), anti-aliasing and texture filtering. HD
+  NVIDIA DLSS on GeForce RTX), render path (Automatic, Accurate or Fast;
+  Automatic uses Fast on Intel graphics, where it is about twice as fast,
+  and FSR 3.1 and DLSS need Accurate), anti-aliasing and texture filtering. HD
   Text (sharper text and controller icons) is available for Marvel
   Ultimate Alliance and Gold Edition.
 - Gameplay: skip intro, frame rate (30 original, 60 default, up to 240 or

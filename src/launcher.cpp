@@ -55,6 +55,7 @@
 #include "platform.h"
 #include "player_names.h"
 #include "port_version.h"
+#include "render_path.h"
 #include "render_scale.h"
 #include "settings.h"
 #include "update_config.h"
@@ -1102,6 +1103,14 @@ class LauncherDialog final : public rex::ui::ImGuiDialog {
                  UpscaleQualityOptions(SelectedAspectRatio(), settings_.GetInt("resolution_scale", 1)));
       }
     }
+    ui.Choice("Render path",
+              "How the console's render targets are drawn. Fast is about twice the frame rate on Intel graphics; "
+              "Accurate is needed for AMD FSR 3.1 and NVIDIA DLSS. Automatic uses Fast on Intel graphics and Accurate "
+              "on other cards.",
+              kRenderPathKey, kRenderPathAuto.data(),
+              {{kRenderPathAuto.data(), "Automatic"},
+               {kRenderPathPixelShader.data(), "Accurate"},
+               {kRenderPathHostRenderTargets.data(), "Fast"}});
     ui.Choice("Anti-aliasing", "Smooths jagged edges after the frame is drawn. Extreme is softer but cleaner.",
               "swap_post_effect", "none", {{"none", "Off"}, {"fxaa", "FXAA"}, {"fxaa_extreme", "FXAA Extreme"}});
     if (MultisamplingApplies()) {
@@ -1131,8 +1140,8 @@ class LauncherDialog final : public rex::ui::ImGuiDialog {
   // NVIDIA's check runs once per graphics card choice, and only for a game that offers DLSS.
   const DlssSupport& Dlss() {
     const std::string adapter = settings_.Get("mua_graphics_adapter");
-    if (!dlss_support_ || adapter != dlss_adapter_) {
-      dlss_adapter_ = adapter;
+    if (const std::string choice = GraphicsChoice(); !dlss_support_ || choice != dlss_adapter_) {
+      dlss_adapter_ = choice;
       dlss_support_ = CheckDlssSupport(ResolveGraphicsAdapter(adapter, graphics_adapters_).value_or(-1),
                                        GameCacheRoot(*Selected().game, paths_.user_dir / "cache") / "ngx");
       if (dlss_support_->available && MultisamplingApplies()) {
@@ -1147,9 +1156,8 @@ class LauncherDialog final : public rex::ui::ImGuiDialog {
 
   // AMD's DLL beside the program and the rasterizer-ordered views path; checked again when the graphics card changes.
   const Fsr3Support& Fsr3() {
-    const std::string adapter = settings_.Get("mua_graphics_adapter");
-    if (!fsr3_support_ || adapter != fsr3_adapter_) {
-      fsr3_adapter_ = adapter;
+    if (const std::string choice = GraphicsChoice(); !fsr3_support_ || choice != fsr3_adapter_) {
+      fsr3_adapter_ = choice;
       std::error_code error;
       fsr3_support_ = Fsr3SupportFor(
           kGraphicsBackend == GraphicsBackend::kDirect3D12,
@@ -1163,15 +1171,25 @@ class LauncherDialog final : public rex::ui::ImGuiDialog {
 
   bool HdTextApplies() const { return Selected().game && hd_text::AssetsFor(Selected().game->id); }
 
-  // The choice only matters when the GPU cannot run the rasterizer-ordered views EDRAM path.
+  // The graphics card and Render path choices together: what the render path, and so AMD FSR 3.1, NVIDIA DLSS and
+  // the Multisampling row, depend on.
+  std::string GraphicsChoice() const {
+    return settings_.Get("mua_graphics_adapter") + "|" + settings_.Get(kRenderPathKey, std::string(kRenderPathAuto));
+  }
+
+  // The choice only matters with host render targets: when the Render path is Fast (Automatic on Intel graphics),
+  // or the GPU cannot run the rasterizer-ordered views EDRAM path.
   bool MultisamplingApplies() {
-    const std::string adapter = settings_.Get("mua_graphics_adapter");
-    if (!host_render_targets_checked_ || adapter != host_render_targets_adapter_) {
+    if (const std::string choice = GraphicsChoice();
+        !host_render_targets_checked_ || choice != host_render_targets_adapter_) {
       host_render_targets_checked_ = true;
-      host_render_targets_adapter_ = adapter;
-      host_render_targets_ = HostRenderTargetsUsed(
-          rex::cvar::GetFlagByName(kBackendSettings.render_target_path),
-          PixelShaderEdramSupported(ResolveGraphicsAdapter(adapter, graphics_adapters_).value_or(-1)));
+      host_render_targets_adapter_ = choice;
+      const int adapter =
+          ResolveGraphicsAdapter(settings_.Get("mua_graphics_adapter"), graphics_adapters_).value_or(-1);
+      const std::string path = RenderTargetPathFor(
+          ParseRenderPath(settings_.Get(kRenderPathKey, std::string(kRenderPathAuto))), kGraphicsBackend,
+          EffectiveGraphicsAdapter(adapter).vendor_id, rex::cvar::GetFlagByName(kBackendSettings.render_target_path));
+      host_render_targets_ = HostRenderTargetsUsed(path, PixelShaderEdramSupported(adapter));
     }
     return host_render_targets_;
   }

@@ -47,6 +47,7 @@ mua_add_test(window_placement_tests headless)
 mua_add_test(launcher_quit_tests headless)
 mua_add_test(launcher_header_art_tests headless)
 mua_add_test(multisampling_tests headless)
+mua_add_test(render_path_tests headless)
 mua_add_test(frame_limiter_tests headless SOURCES src/frame_wait.cpp)
 mua_add_test(guest_atomics_tests headless
     DEFINES MUA_GENERATED_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/generated")

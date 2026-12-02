@@ -12,7 +12,9 @@ gpu_allow_invalid_fetch_constants = true
 
 # EDRAM in pixel shaders (rasterizer-ordered views on Direct3D 12, fragment shader interlock on Vulkan) instead of host
 # render targets, whose EDRAM dumps lose the movie render target. ReXGlue falls back to host render targets on GPUs
-# without them.
+# without them. The launcher's Render path choice (mua_render_path) overrides these at start: Fast selects host render
+# targets, and Automatic does so on Intel graphics under Direct3D 12, where rasterizer-ordered views run at about half
+# the frame rate.
 render_target_path_d3d12 = "rov"
 render_target_path_vulkan = "fsi"
 # A frame may wait this long in total for pipelines prepared in the background before drawing without them (patch 0048).

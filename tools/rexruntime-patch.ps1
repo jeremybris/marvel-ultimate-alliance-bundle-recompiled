@@ -36,6 +36,16 @@ function Get-VisualStudioRoot {
     return $vsRoot
 }
 
+# Visual Studio's own copy of a build tool (cmake.exe, ninja.exe), or the one on PATH when the installation has
+# none: Visual Studio Build Tools can be installed without the "C++ CMake tools for Windows" component.
+function Resolve-BuildTool([string]$VsRoot, [string]$VsRelativePath) {
+    $bundled = Join-Path $VsRoot $VsRelativePath
+    if (Test-Path -LiteralPath $bundled -PathType Leaf) { return $bundled }
+    $onPath = Get-Command (Split-Path $VsRelativePath -Leaf) -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($onPath) { return $onPath.Source }
+    throw "Required tool not found: $bundled (and no $(Split-Path $VsRelativePath -Leaf) on PATH)"
+}
+
 # The clang and MSVC toolset versions ReXGlue is built with.
 $script:RuntimeCompiler = $null
 function Get-RuntimeCompiler {

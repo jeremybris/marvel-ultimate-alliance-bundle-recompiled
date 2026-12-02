@@ -44,7 +44,16 @@ function(mua_declare_module key codegen_target)
 
     # Codegen runs on Windows only, with the patched rexglue.exe (tools/build-patched-rexruntime.ps1): a Linux build
     # compiles the generated code as it is, and tools/check-guest-code.sh refuses it when it is not current.
-    if(WIN32)
+    set(xex "game/${key}/default.xex")
+    if(key STREQUAL "mua1-gold")
+        set(xex "game/extracted/default.xex")
+    endif()
+    # A game whose default.xex is not installed is left out of codegen (and out of the chain below), so the other
+    # games' programs still build with cmake --build --target; tools/build.ps1 keeps requiring all three.
+    if(WIN32 AND NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${xex}")
+        message(STATUS "Codegen for ${key}: skipped, ${xex} is not installed")
+        add_custom_target(${codegen_target})
+    elseif(WIN32)
         add_custom_command(
             OUTPUT "${_dir}/codegen.build.stamp"
             COMMAND $<TARGET_FILE:rex::rexglue> codegen --ignore-stamp "${_manifest}"

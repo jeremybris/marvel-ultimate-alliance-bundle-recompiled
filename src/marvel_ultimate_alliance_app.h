@@ -198,6 +198,7 @@ class MarvelUltimateAllianceApp : public rex::ReXApp {
       game_settings_.ApplyGameSettings();
       mua::ApplyPlayerNames();
       mua::ApplyShaderWait();
+      mua::ApplyRenderPath();
       mua::ApplyMultisampling();
       mua::ApplyDynamicPageStreaming(mua::GetRecompiledImage().game);
       mua::LogUpscaling();

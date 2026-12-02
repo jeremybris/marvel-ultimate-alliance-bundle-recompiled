@@ -74,8 +74,8 @@ function Import-VsEnvironment {
     $vsRoot = Get-VisualStudioRoot
     $vsDevCmd = Join-Path $vsRoot 'Common7\Tools\VsDevCmd.bat'
     $llvmBin = Join-Path $vsRoot 'VC\Tools\Llvm\x64\bin'
-    $cmakeBin = Join-Path $vsRoot 'Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin'
-    $ninjaBin = Join-Path $vsRoot 'Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja'
+    $cmakeBin = Split-Path (Resolve-BuildTool $vsRoot 'Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe')
+    $ninjaBin = Split-Path (Resolve-BuildTool $vsRoot 'Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja\ninja.exe')
     foreach ($tool in @($vsDevCmd, (Join-Path $llvmBin 'clang++.exe'), (Join-Path $cmakeBin 'cmake.exe'), (Join-Path $ninjaBin 'ninja.exe'))) {
         if (-not (Test-Path $tool)) { throw "Required tool not found: $tool" }
     }

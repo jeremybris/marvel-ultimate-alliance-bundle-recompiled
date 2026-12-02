@@ -38,8 +38,8 @@ if (-not $VsRoot) { throw 'Visual Studio with the C++ x64 tools and C++ Clang to
 $VsDevCmd = Join-Path $VsRoot 'Common7\Tools\VsDevCmd.bat'
 $LlvmBin = Join-Path $VsRoot 'VC\Tools\Llvm\x64\bin'
 $ClangXX = Join-Path $LlvmBin 'clang++.exe'
-$CMake = Join-Path $VsRoot 'Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe'
-$Ninja = Join-Path $VsRoot 'Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja\ninja.exe'
+$CMake = Resolve-BuildTool $VsRoot 'Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe'
+$Ninja = Resolve-BuildTool $VsRoot 'Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja\ninja.exe'
 foreach ($tool in @($VsDevCmd, $ClangXX, $CMake, $Ninja)) {
     if (-not (Test-Path $tool)) { throw "Required tool not found: $tool" }
 }

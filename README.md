@@ -56,6 +56,7 @@ New **Cheats** page in the launcher, saved separately for each game, and an in-g
 - **HD Text (Marvel Ultimate Alliance and Gold Edition)**: the games' text and controller icons rebuilt at higher resolution to match the Render resolution.
 - **Frame rate**: 30 (the games' original rate), 60 (default), 90, 120, 144, 165, 240 or Unlimited, chosen per game.
 - **Graphics card selection, anti-aliasing and texture filtering** choices.
+- **Render path** (this fork): Automatic, Accurate or Fast. Automatic uses the Fast path on Intel graphics under Direct3D 12, where it roughly doubles the frame rate.
 - **Local saves and profiles** for each game, and **player names** for up to four local players.
 - **Offline achievements**: each game's achievements are kept on this PC, listed with **F7** and in the launcher. There is no Xbox Live connection.
 - **Xbox controller support** with no setup, and remappable keyboard play.
@@ -121,7 +122,7 @@ The selector under the header chooses the game, and the pages beside it belong t
 
 - **Play**: disc image install and reinstall, status
 - **Display**: Display mode, Window size, Monitor, Aspect Ratio and VSync
-- **Graphics**: Graphics card, Render resolution, Upscaling, Anti-aliasing, Multisampling where it applies, Texture filtering, and HD Text (Marvel Ultimate Alliance and Gold Edition)
+- **Graphics**: Graphics card, Render resolution, Upscaling, Render path, Anti-aliasing, Multisampling where it applies, Texture filtering, and HD Text (Marvel Ultimate Alliance and Gold Edition)
 - **Gameplay**: Skip intro, Frame rate, frame rate and render resolution in the title, frame counter, and Player names
 - **Cheats**: Infinite Health, Infinite Energy, Coin Multiplier (Marvel Ultimate Alliance and Gold Edition) and Turbo Attack
 - **Achievements**: the selected game's unlocked achievements and gamerscore
@@ -129,6 +130,8 @@ The selector under the header chooses the game, and the pages beside it belong t
 - **About**: versions, folders (game files, saves and settings, logs), the settings file, **Detailed logging** and **Open logs folder**
 
 **Render resolution** draws the game at a multiple of its own picture (Original, 2x, 3x or 4x, sized for the chosen aspect ratio) and then scales it to the window. **Upscaling** uses AMD FSR 1 to scale the picture to the window; Quality, Balanced and Performance draw the game 1.5, 1.7 and 2 times smaller along each axis than the Render resolution, which costs less GPU time. In all three games, **AMD FSR 3.1** (NVIDIA, AMD and Intel graphics) and **NVIDIA DLSS** (GeForce RTX) draw only the 3D scene below the Render resolution and rebuild it there from several frames with motion and depth; AMD's `amd_fidelityfx_dx12.dll` and NVIDIA's `nvngx_dlss.dll` (with this project's `mua_dlss_bridge.dll`) ship beside the programs. DLSS needs a GeForce RTX card; FSR 3.1 and DLSS run in the Direct3D 12 graphics plugin and are Windows only; Linux offers FSR 1. DLSS Frame Generation is not used.
+
+**Render path** chooses how the console's render targets are drawn. **Accurate** draws them in pixel shaders (rasterizer-ordered views on Direct3D 12, fragment shader interlock on Vulkan); AMD FSR 3.1 and NVIDIA DLSS need it. **Fast** draws them in host render targets and offers the Multisampling choice instead. **Automatic** (the default) uses Fast on Intel graphics under Direct3D 12 and Accurate on other cards. On an Intel Arc B390 (driver 32.0.101.9175), the same Gold Edition saved game ran at 26 fps Accurate and 55 fps Fast at Render resolution 2x, and at 34 fps Accurate and 149 fps Fast (CPU limited) at Original. If a movie or a screen draws wrongly with Fast, choose Accurate.
 
 **HD Text** (Marvel Ultimate Alliance and Gold Edition, On by default) rebuilds the games' font atlases at 2x the size at Render resolution 2x, and at 4x the size at 3x and 4x, when the game starts. The layout, colours and animation stay the game's, the game files are not changed, and nothing taken from the game ships with the port. It uses about 6 MB of memory at 2x and 24 MB at 3x and 4x. HD Text is not available for Marvel Ultimate Alliance 2.
 
@@ -192,7 +195,7 @@ The recompiled C++ is generated from your own game files, so the repository does
 .\tools\package-release.ps1   # Release build and the release ZIP with its .sha256 in dist\ (publishes nothing)
 ```
 
-- Needs Visual Studio with the C++ Clang tools and the TRG launcher: add `third_party\trg-launcher` or pass `-TrgLauncherDir`.
+- Needs Visual Studio with the C++ Clang tools and the TRG launcher: add `third_party\trg-launcher` or pass `-TrgLauncherDir`. CMake and Ninja are taken from Visual Studio, or from `PATH` when the installation has none (Build Tools without the CMake component).
 - Each game's `default.xex` goes in its folder under `game` (`game\mua1`, `game\extracted` for Gold Edition, `game\mua2`); `.\tools\extract-disc.ps1` fills `game\extracted`.
 - The ReXGlue runtime and Xenos GPU plugin in `tools\rexglue` are built from the pinned ReXGlue SDK v0.10.0 source with the patches in `patches\rexglue-sdk`. `tools\build.ps1` rebuilds them whenever the patches or the compiler change and refuses to start with other copies next to the executable.
 - The Linux AppImage is built on Ubuntu 20.04 with `tools/package-linux.sh`, from the code `tools/codegen.ps1` generated on Windows. See [docs/linux.md](docs/linux.md).
