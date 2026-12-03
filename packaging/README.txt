@@ -50,6 +50,16 @@ To repair a game's files, use "Reinstall from package..." on the Play page.
 Your settings and saves are kept.
 
 
+MODS (GOLD EDITION)
+-------------------
+Put loose game files in mods\mua1-gold\ next to the programs, in the game's
+own folder layout (actors\17003.igb, data\herostat.engb, ...). A file with the
+path of a game file takes its place when Gold Edition starts; any other file
+is added. The game's own files do not change: delete the folder to go back.
+The files must be in the Xbox 360 game's formats. Mods made for the 2006 PC
+game do not work as they are: a PC model stops the game when it is loaded.
+
+
 UPDATES
 -------
 The launcher checks the project's GitHub releases once per start. When a newer

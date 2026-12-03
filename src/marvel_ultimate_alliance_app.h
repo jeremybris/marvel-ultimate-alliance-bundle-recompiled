@@ -41,6 +41,7 @@
 #include "hang_watchdog.h"
 #include "hd_text.h"
 #include "hd_text_vfs.h"
+#include "mod_loader.h"
 #include "input_summary.h"
 #include "launcher.h"
 #include "log_filter.h"
@@ -278,6 +279,7 @@ class MarvelUltimateAllianceApp : public rex::ReXApp {
 #endif
     // The game volume is mounted and the title has not opened its archive yet.
     if (const auto game = mua::GetRecompiledImage().game) {
+      mua::mods::InstallMods(runtime()->file_system(), *game, mua::PortFolder());
       mua::hd_text::InstallHdText(runtime()->file_system(), *game,
                                   std::atoi(rex::cvar::GetFlagByName("resolution_scale").c_str()),
                                   mua::hd_text::ParseSetting(rex::cvar::GetFlagByName(mua::hd_text::kSettingKey)));

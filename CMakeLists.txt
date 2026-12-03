@@ -200,6 +200,8 @@ set(MUA_HOST_SOURCES
     src/guest_functions.cpp
     src/hd_text.cpp
     src/hd_text_vfs.cpp
+    src/mod_loader.cpp
+    src/mod_overlay.cpp
     src/igb_image.cpp
     src/imgui_gamepad.cpp
     src/input_summary.cpp

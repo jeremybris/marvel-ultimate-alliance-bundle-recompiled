@@ -159,6 +159,12 @@ Each game keeps its saves, profile, achievements and own settings in its folder 
 
 Achievements are unlocked offline and kept on this PC: 46 in Marvel Ultimate Alliance, 58 in Gold Edition and 50 in Marvel Ultimate Alliance 2.
 
+## Mods (Gold Edition)
+
+Put loose game files in `mods\mua1-gold\` next to the programs, in the game's own folder layout (`actors\17003.igb`, `data\herostat.engb`, ...). When Gold Edition starts, a file with the path of a game file takes that file's place and any other file is added, without the game's archives changing on disk; delete the folder to go back. The log's `Mods:` line says how many files were loaded.
+
+The files must be in the Xbox 360 game's formats. Mods made for the 2006 PC game, such as the Official Characters Pack, do not work as they are: a PC model stops the game when it is loaded, and PC sound files are in a different format. Files inside the game's `.fb` packages (most of the original roster) cannot be replaced this way.
+
 ## Updates
 
 The launcher checks the latest GitHub release once per start. A newer release shows a banner in the header; nothing is installed until **UPDATE NOW** has downloaded and verified the package and **RESTART TO UPDATE** is pressed. On Windows the update is `MarvelUltimateAlliance-v<version>-windows-x64.zip`: its SHA-256 must match the release's checksum before anything is unpacked, and `trg-updater.exe` replaces the launcher, the three game programs, the runtime and the other bundle files together, backs up what it replaces, rolls back on any failure and restarts the launcher. On Linux the AppImage downloads `MarvelUltimateAlliance-v<version>-x86_64.AppImage`, checks it the same way, replaces itself and starts the new AppImage. `game`, `user_data`, saves, settings and logs are never replaced.
