@@ -60,7 +60,7 @@ New **Cheats** page in the launcher, saved separately for each game, and an in-g
 - **Local saves and profiles** for each game, and **player names** for up to four local players.
 - **Offline achievements**: each game's achievements are kept on this PC, listed with **F7** and in the launcher. There is no Xbox Live connection.
 - **Xbox controller support** with no setup, and remappable keyboard play.
-- **Skip intro**: start directly at the title screen.
+- **Skip intro**: start directly at the title screen. On by default; turn it off in the launcher to see the intro videos.
 - **Cheats**: Infinite Health, Infinite Energy and Turbo Attack in all three games, and a Coin Multiplier (2x, 5x or 10x) in Marvel Ultimate Alliance and Gold Edition only. They are off by default and saved per game on the launcher's Cheats page; **F10** opens an in-game menu that changes them for the current session only (it needs a keyboard).
 - **In-game frame counter** (**F2**) and optional frame rate or render resolution in the window title.
 - **Diagnostics**: one log per session with the system, settings and frame timing, and a `CRASH REPORT` section after a crash on Windows.

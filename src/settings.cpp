@@ -51,7 +51,7 @@ REXCVAR_DEFINE_BOOL(mua_skip_launcher, false, "Marvel Ultimate Alliance",
                     "Skip the launcher once (set when the launcher restarts the game)");
 REXCVAR_DEFINE_BOOL(mua_launcher_handoff, false, "Marvel Ultimate Alliance",
                     "Bring the window forward once (set by the launcher's Play)");
-REXCVAR_DEFINE_BOOL(mua_skip_intro, false, "Marvel Ultimate Alliance", "Start directly at the title screen");
+REXCVAR_DEFINE_BOOL(mua_skip_intro, true, "Marvel Ultimate Alliance", "Start directly at the title screen");
 REXCVAR_DEFINE_INT32(mua_frame_rate, mua::kFrameRateDefault, "Marvel Ultimate Alliance",
                      "Frame rate: 30, 60 (original), 90, 120, 144, 165, 240 or 0 for unlimited");
 REXCVAR_DEFINE_BOOL(mua_show_fps, true, "Marvel Ultimate Alliance", "Show the frame rate in the window title");

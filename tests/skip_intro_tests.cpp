@@ -66,7 +66,7 @@ void TestDefault() {
   CHECK(Has(header, "REXCVAR_DECLARE(bool, mua_skip_intro);"));
 
   const std::string settings = ReadSource(kSrcDir / "settings.cpp");
-  CHECK(Has(settings, "REXCVAR_DEFINE_BOOL(mua_skip_intro, false,"));
+  CHECK(Has(settings, "REXCVAR_DEFINE_BOOL(mua_skip_intro, true,"));
 }
 
 void TestPersistenceAndIsolation() {
@@ -90,7 +90,7 @@ void TestGameplayRow() {
   CHECK(skip != std::string::npos);
   CHECK(frame_rate != std::string::npos);
   CHECK(skip < frame_rate);  // first option, before frame rate
-  CHECK(Has(page, "ui.Toggle(\"Skip intro\", \"Start directly at the title screen\", \"mua_skip_intro\", false, "
+  CHECK(Has(page, "ui.Toggle(\"Skip intro\", \"Start directly at the title screen\", \"mua_skip_intro\", true, "
                   "\"Off\", \"On\");"));
 }
 
