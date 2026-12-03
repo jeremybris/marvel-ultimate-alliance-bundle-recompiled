@@ -259,6 +259,7 @@ set(MUA_RUNTIME_SOURCES
     src/save_diagnostics.cpp
     src/skip_intro.cpp
     src/sound_stream_ring.cpp
+    src/storage_prompt.cpp
     src/swap_hooks.cpp
     src/xaudio_worker_barrier.cpp
 )
