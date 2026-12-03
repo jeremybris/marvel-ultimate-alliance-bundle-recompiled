@@ -833,7 +833,7 @@ void TestManifestRules() {
 void TestBundleDefinitions() {
   std::printf("bundle definitions\n");
   CHECK(std::string_view(mua::kUpdateReleasesUrl) ==
-        "https://api.github.com/repos/saulob/marvel-ultimate-alliance-bundle-recompiled/releases/latest");
+        "https://api.github.com/repos/jeremybris/marvel-ultimate-alliance-bundle-recompiled/releases/latest");
   CHECK(std::string_view(mua::kBundleLauncher) == "marvel_ultimate_alliance_bundle.exe");
   CHECK(std::string_view(mua::kUpdateHelper) == "trg-updater.exe");
   const auto version = ParseVersion("1.2.3-rc1");
