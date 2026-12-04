@@ -437,6 +437,13 @@ void TestPerformanceSummary() {
   const std::string pso = ReadFile(dir + "0133-slow-pipeline-log.windows.patch");
   CHECK(Has(pso, "+      if (elapsed_us >= 10000 && slow_reports.fetch_add(1, std::memory_order_relaxed) < 60) {"));
   CHECK(Has(pso, "\"PSO compile: {:.1f} ms | vs {:016X} ps {:016X} | {}\""));
+  // A submission waits for background pipeline creation only when one of its recorded draws uses such a pipeline.
+  const std::string no_wait = ReadFile(dir + "0183-pipeline-creation-no-frame-wait.windows.patch");
+  CHECK(Has(no_wait, "+  void EndSubmission(bool await_creation);"));
+  CHECK(Has(no_wait, "+  if (await_creation && !creation_threads_.empty()) {"));
+  CHECK(Has(no_wait, "+    pipeline_cache_->EndSubmission(pipeline_creation_await_needed_);"));
+  CHECK(Has(no_wait, "+  if (pipeline_cache_->GetD3D12PipelineByHandle(pipeline_handle) == nullptr) {"));
+  CHECK(Has(no_wait, "+  return !submission_open_ || !pipeline_creation_await_needed_ ||"));
   for (const std::string* patch : {&audio, &pso}) {
     CHECK(!Has(*patch, "DEBUG_SAULO"));
     CHECK(!Has(*patch, "DebugSaulo"));
@@ -755,7 +762,7 @@ void TestLinuxParityPatches() {
       "0027", "0049", "0055", "0056", "0075", "0076", "0078", "0080", "0082", "0084", "0086", "0087", "0088", "0090",
       "0091", "0092", "0093", "0103", "0105", "0106", "0107", "0108", "0110", "0114", "0118", "0121", "0123", "0126",
       "0128", "0130", "0133", "0135", "0136", "0156", "0160", "0161", "0162", "0163", "0164", "0165", "0166", "0167",
-      "0168", "0169"};
+      "0168", "0169", "0183"};
   CHECK(windows_only == expected_windows_only);
   for (const char* now_shared : {"0048", "0085", "0117", "0120", "0122", "0125", "0127", "0134", "0148"}) {
     CHECK(shared.contains(now_shared));
